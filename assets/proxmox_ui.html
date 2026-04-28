@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Proxmox VE</title>
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+
+/* ── Icons (inline SVG paths, 24x24 viewbox, stroke-based) ── */
+
+const iconPaths = {
+  server: "M5 4H4a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h1m6 0h2a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2M5 14H4a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h1m6 0h2a2 2 0 0 0 2-2v-2a2 2 0 0 0-2-2h-2",
+  monitor: "M9 5H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-4M8 21h8m-4-4v4",
+  hardDrive: "M22 12H2M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11zM6 16h.01M10 16h.01",
+  database: "M12 2C6.5 2 2 4.5 2 7v10c0 2.5 4.5 5 10 5s10-2.5 10-5V7c0-2.5-4.5-5-10-5z M2 7c0 2.5 4.5 5 10 5s10-2.5 10-5 M2 17c0 2.5 4.5 5 10 5s10-2.5 10-5",
+  chevronDown: "m6 9 6 6 6-6",
+  chevronRight: "m9 18 6-6-6-6",
+  bell: "M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0",
+  search: "m21 21-4.3-4.3M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z",
+  cpu: "M4 5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z M9 9h6v6H9z M9 1v2M15 1v2M9 21v2M15 21v2M1 9h2M1 15h2M21 9h2M21 15h2",
+  memoryStick: "M6 19v-1a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1m0 0v-1a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1m0 0v-1a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1M3 10h18M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z",
+  layers: "m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83zM2 12l8.58 3.91a2 2 0 0 0 1.66 0L22 12M2 17l8.58 3.91a2 2 0 0 0 1.66 0L22 17",
+  network: "M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z",
+  refresh: "M1 4v6h6M23 20v-6h-6M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4-4.64 4.36A9 9 0 0 1 3.51 15",
+  play: "M5 3l14 9-14 9V3z",
+  square: "M3 3h18v18H3z",
+  rotateCcw: "M1 4v6h6M3.51 15a9 9 0 1 0 2.13-9.36L1 10",
+  settings: "M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
+  shield: "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z",
+  package: "M16.5 9.4 7.55 4.24M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16zM3.27 6.96 12 12.01l8.73-5.05M12 22.08V12",
+  folder: "M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2z",
+};
+
+function Icon({ name, size = 16, color = "#fff", style }) {
+  return React.createElement("svg", {
+    width: size, height: size, viewBox: "0 0 24 24",
+    fill: "none", stroke: color, strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round",
+    style: { flexShrink: 0, ...style },
+  }, React.createElement("path", { d: iconPaths[name] }));
+}
+
+/* ── Data ── */
+
+var vms = [
+  { id: 100, name: "web-server-01", type: "VM", status: "running", cpu: 12, mem: 2048, memMax: 8192, disk: 32, uptime: "14d 3h", node: "pve-node1" },
+  { id: 101, name: "db-postgres",   type: "VM", status: "running", cpu: 34, mem: 6144, memMax: 8192, disk: 120, uptime: "14d 3h", node: "pve-node1" },
+  { id: 102, name: "dev-workstation", type: "VM", status: "stopped", cpu: 0, mem: 0, memMax: 4096, disk: 80, uptime: "—", node: "pve-node1" },
+  { id: 200, name: "nginx-proxy",   type: "CT", status: "running", cpu: 4,  mem: 512,  memMax: 1024, disk: 8,  uptime: "14d 3h", node: "pve-node1" },
+];
+
+/* ── Components ── */
+
+var statusConfig = {
+  running: { dot: "#22c55e", color: "#22c55e" },
+  stopped: { dot: "#f43f5e", color: "#f43f5e" },
+  paused:  { dot: "#f59e0b", color: "#f59e0b" },
+};
+
+function Badge(status) {
+  var s = statusConfig[status] || statusConfig.stopped;
+  return h("span", { style: { display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, color: s.color } },
+    h("span", { style: { width: 7, height: 7, borderRadius: "50%", background: s.dot, flexShrink: 0 } }),
+    status
+  );
+}
+
+function Bar(value, max) {
+  var pct = max === 0 ? 0 : Math.min(100, Math.round((value / max) * 100));
+  var col = pct > 85 ? "#f43f5e" : pct > 65 ? "#f59e0b" : "#ffffff";
+  return h("div", { style: { display: "flex", alignItems: "center", gap: 10 } },
+    h("div", { style: { flex: 1, height: 3, background: "#1e1e1e", borderRadius: 2 } },
+      h("div", { style: { width: pct + "%", height: "100%", background: col, borderRadius: 2 } })
+    ),
+    h("span", { style: { fontSize: 11, color: "#555", minWidth: 28, textAlign: "right" } }, pct + "%")
+  );
+}
+
+/* ── Page ── */
+
+var h = React.createElement;
+var useState = React.useState;
+
+function App() {
+  var _a = useState("pve-node1"); var active = _a[0]; var setActive = _a[1];
+  var _b = useState(null); var hovered = _b[0]; var setHovered = _b[1];
+
+  var th = { padding: "10px 16px", fontSize: 11, color: "#333", fontWeight: 500, textAlign: "left", borderBottom: "1px solid #111", textTransform: "uppercase", letterSpacing: "0.07em", whiteSpace: "nowrap" };
+  var td = { padding: "14px 16px", fontSize: 13, color: "#ccc", borderBottom: "1px solid #0d0d0d", whiteSpace: "nowrap" };
+
+  function StatCard(iconName, label, used, total, unit) {
+    var pct = total === 0 ? 0 : Math.round((used / total) * 100);
+    return h("div", { style: { flex: 1, minWidth: 140, padding: "20px 24px", border: "1px solid #111" } },
+      h("div", { style: { display: "flex", alignItems: "center", gap: 8, marginBottom: 16 } },
+        h(Icon, { name: iconName, size: 14, color: "#444" }),
+        h("span", { style: { fontSize: 11, color: "#444", textTransform: "uppercase", letterSpacing: "0.08em" } }, label)
+      ),
+      h("div", { style: { fontSize: 28, fontWeight: 300, color: "#fff", marginBottom: 12, lineHeight: 1 } },
+        pct, h("span", { style: { fontSize: 14, color: "#444" } }, "%")
+      ),
+      Bar(used, total),
+      h("div", { style: { marginTop: 8, fontSize: 11, color: "#333" } }, used + " / " + total + " " + unit)
+    );
+  }
+
+  function TreeItem(iconName, label, depth, children, defaultOpen, isActive, onClick) {
+    var _c = useState(!!defaultOpen); var open = _c[0]; var setOpen = _c[1];
+    var _d = useState(false); var hover = _d[0]; var setHover = _d[1];
+    var has = !!(children && children.length);
+    return h("div", null,
+      h("div", {
+        onClick: function() { if (has) setOpen(!open); if (onClick) onClick(); },
+        onMouseEnter: function() { setHover(true); },
+        onMouseLeave: function() { setHover(false); },
+        style: {
+          display: "flex", alignItems: "center", gap: 7,
+          padding: "6px 16px 6px " + (16 + (depth || 0) * 16) + "px",
+          cursor: "pointer", fontSize: 13,
+          color: isActive ? "#fff" : hover ? "#aaa" : "#555",
+          background: isActive ? "#111" : "transparent",
+          borderLeft: "2px solid " + (isActive ? "#fff" : "transparent"),
+          userSelect: "none",
+        }
+      },
+        has
+          ? h(Icon, { name: open ? "chevronDown" : "chevronRight", size: 11, color: "#333" })
+          : h("span", { style: { width: 11, flexShrink: 0 } }),
+        h(Icon, { name: iconName, size: 13 }),
+        h("span", { style: { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, label)
+      ),
+      open && children
+    );
+  }
+
+  return h("div", { style: { display: "flex", flexDirection: "column", height: "100vh", minHeight: 600, background: "#000", color: "#fff", fontFamily: "'Inter', system-ui, sans-serif" } },
+
+    /* Header */
+    h("div", { style: { display: "flex", alignItems: "center", gap: 16, padding: "0 24px", height: 52, borderBottom: "1px solid #111", flexShrink: 0 } },
+      h("div", { style: { display: "flex", alignItems: "center", gap: 10, minWidth: 160 } },
+        h(Icon, { name: "server", size: 16, color: "#fff" }),
+        h("span", { style: { fontSize: 14, fontWeight: 600, color: "#fff", letterSpacing: "-0.01em" } }, "Proxmox VE"),
+        h("span", { style: { fontSize: 11, color: "#333", marginLeft: 2 } }, "8.2.2")
+      ),
+      h("div", { style: { flex: 1, maxWidth: 320, position: "relative" } },
+        h(Icon, { name: "search", size: 12, color: "#333", style: { position: "absolute", left: 10, top: "50%", transform: "translateY(-50%)" } }),
+        h("input", { type: "text", placeholder: "Search…", "aria-label": "Search", style: { width: "100%", background: "#000", border: "1px solid #111", borderRadius: 4, padding: "6px 10px 6px 28px", color: "#fff", fontSize: 12, outline: "none", boxSizing: "border-box" } })
+      ),
+      h("div", { style: { marginLeft: "auto", display: "flex", alignItems: "center", gap: 20 } },
+        h("button", { "aria-label": "Notifications", style: { background: "none", border: "none", cursor: "pointer", padding: 0 } }, h(Icon, { name: "bell", size: 15, color: "#333" })),
+        h("span", { style: { fontSize: 12, color: "#444" } }, "root@pam")
+      )
+    ),
+
+    /* Body */
+    h("div", { style: { display: "flex", flex: 1, overflow: "hidden" } },
+
+      /* Sidebar */
+      h("div", { style: { width: 210, minWidth: 210, borderRight: "1px solid #111", overflowY: "auto", flexShrink: 0, paddingTop: 8 } },
+        h("div", { style: { padding: "8px 18px 4px", fontSize: 10, color: "#2a2a2a", textTransform: "uppercase", letterSpacing: "0.1em" } }, "Resources"),
+        TreeItem("shield", "Datacenter", 0, [
+          TreeItem("server", "pve-node1", 1, [
+            TreeItem("monitor", "100 web-server-01", 2),
+            TreeItem("monitor", "101 db-postgres", 2),
+            TreeItem("monitor", "102 dev-workstation", 2),
+            TreeItem("package", "200 nginx-proxy", 2),
+            TreeItem("hardDrive", "Storage", 2, [
+              TreeItem("database", "local (LVM)", 3),
+              TreeItem("database", "ceph-pool", 3),
+            ], true),
+            TreeItem("network", "Network", 2),
+          ], true, active === "pve-node1", function() { setActive("pve-node1"); }),
+          TreeItem("server", "pve-node2", 1, null, false, false, function() { setActive("pve-node2"); }),
+        ], true),
+        h("div", { style: { padding: "16px 18px 4px", fontSize: 10, color: "#2a2a2a", textTransform: "uppercase", letterSpacing: "0.1em" } }, "Manage"),
+        TreeItem("folder", "Backups"),
+        TreeItem("shield", "Firewall"),
+        TreeItem("settings", "Configuration")
+      ),
+
+      /* Main */
+      h("div", { style: { flex: 1, overflowY: "auto", padding: "32px 36px", display: "flex", flexDirection: "column", gap: 32 } },
+
+        /* Title */
+        h("div", { style: { display: "flex", alignItems: "flex-start", justifyContent: "space-between" } },
+          h("div", null,
+            h("div", { style: { display: "flex", alignItems: "center", gap: 12, marginBottom: 6 } },
+              h("span", { style: { fontSize: 22, fontWeight: 300, color: "#fff", letterSpacing: "-0.02em" } }, active),
+              Badge("running")
+            ),
+            h("div", { style: { fontSize: 12, color: "#333" } }, "Proxmox VE 8.2.2 · Linux 6.8.12 · Intel Xeon Gold 6230R · 40 threads")
+          ),
+          h("div", { style: { display: "flex", gap: 8 } },
+            h("button", { "aria-label": "Refresh", style: { background: "transparent", border: "1px solid #1a1a1a", borderRadius: 4, padding: "6px 14px", color: "#444", fontSize: 12, cursor: "pointer", display: "flex", alignItems: "center", gap: 6 } },
+              h(Icon, { name: "refresh", size: 12 }), " Refresh"
+            ),
+            h("button", { "aria-label": "Config", style: { background: "transparent", border: "1px solid #1a1a1a", borderRadius: 4, padding: "6px 14px", color: "#444", fontSize: 12, cursor: "pointer", display: "flex", alignItems: "center", gap: 6 } },
+              h(Icon, { name: "settings", size: 12 }), " Config"
+            )
+          )
+        ),
+
+        /* Stat cards */
+        h("div", { style: { display: "flex", gap: 0, border: "1px solid #111", flexWrap: "wrap" } },
+          StatCard("cpu", "CPU", 23, 100, "%"),
+          StatCard("memoryStick", "Memory", 10.4, 31.4, "GiB"),
+          StatCard("hardDrive", "Disk", 18, 100, "GiB"),
+          StatCard("layers", "Swap", 0.2, 8, "GiB")
+        ),
+
+        /* Meta info */
+        h("div", { style: { display: "flex", gap: 32, flexWrap: "wrap", padding: "0 2px" } },
+          [["Uptime", "14 days, 3:24:11"], ["Load", "1.24 · 1.15 · 1.09"], ["IP", "192.168.1.10"], ["Kernel", "6.8.12-4-pve"]].map(function(m) {
+            return h("div", { key: m[0] },
+              h("div", { style: { fontSize: 11, color: "#333", marginBottom: 3, textTransform: "uppercase", letterSpacing: "0.07em" } }, m[0]),
+              h("div", { style: { fontSize: 13, color: "#888" } }, m[1])
+            );
+          })
+        ),
+
+        /* Divider */
+        h("div", { style: { borderTop: "1px solid #111" } }),
+
+        /* Table */
+        h("div", null,
+          h("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 } },
+            h("span", { style: { fontSize: 13, color: "#555", fontWeight: 400 } },
+              vms.filter(function(v) { return v.status === "running"; }).length + " running · " +
+              vms.filter(function(v) { return v.status === "stopped"; }).length + " stopped · " +
+              vms.length + " total"
+            ),
+            h("div", { style: { display: "flex", gap: 6 } },
+              [["play", "Start"], ["square", "Stop"], ["rotateCcw", "Reboot"]].map(function(b) {
+                return h("button", { key: b[1], "aria-label": b[1], style: { background: "transparent", border: "1px solid #111", borderRadius: 4, padding: "5px 12px", color: "#444", fontSize: 11, cursor: "pointer", display: "flex", alignItems: "center", gap: 5 } },
+                  h(Icon, { name: b[0], size: 11 }), " " + b[1]
+                );
+              })
+            )
+          ),
+          h("div", { style: { overflowX: "auto" } },
+            h("table", { style: { width: "100%", borderCollapse: "collapse", minWidth: 560 } },
+              h("thead", null,
+                h("tr", null, ["ID", "Name", "Type", "Status", "CPU", "Memory", "Disk", "Uptime"].map(function(hdr) {
+                  return h("th", { key: hdr, style: th }, hdr);
+                }))
+              ),
+              h("tbody", null, vms.map(function(vm) {
+                return h("tr", {
+                  key: vm.id,
+                  style: { background: hovered === vm.id ? "#080808" : "transparent", cursor: "pointer" },
+                  onMouseEnter: function() { setHovered(vm.id); },
+                  onMouseLeave: function() { setHovered(null); },
+                },
+                  h("td", { style: Object.assign({}, td, { color: "#2a2a2a" }) }, vm.id),
+                  h("td", { style: Object.assign({}, td, { color: "#fff" }) },
+                    h("div", { style: { display: "flex", alignItems: "center", gap: 8 } },
+                      h(Icon, { name: vm.type === "VM" ? "monitor" : "package", size: 13, color: vm.type === "VM" ? "#333" : "#555" }),
+                      vm.name
+                    )
+                  ),
+                  h("td", { style: Object.assign({}, td, { color: "#444" }) }, vm.type),
+                  h("td", { style: td }, Badge(vm.status)),
+                  h("td", { style: Object.assign({}, td, { minWidth: 100 }) },
+                    vm.status === "running" ? Bar(vm.cpu, 100) : h("span", { style: { color: "#222" } }, "—")
+                  ),
+                  h("td", { style: Object.assign({}, td, { minWidth: 120 }) },
+                    vm.status === "running"
+                      ? h("div", null,
+                          h("div", { style: { fontSize: 11, color: "#333", marginBottom: 4 } }, (vm.mem / 1024).toFixed(1) + " / " + (vm.memMax / 1024).toFixed(0) + " GiB"),
+                          Bar(vm.mem, vm.memMax)
+                        )
+                      : h("span", { style: { color: "#222" } }, "—")
+                  ),
+                  h("td", { style: Object.assign({}, td, { color: "#444" }) }, vm.disk + " GiB"),
+                  h("td", { style: Object.assign({}, td, { color: "#333" }) }, vm.uptime)
+                );
+              }))
+            )
+          )
+        )
+      )
+    )
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(h(App));
+
+</script>
+</body>
+</html>
